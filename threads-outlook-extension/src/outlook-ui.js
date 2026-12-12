@@ -77,6 +77,43 @@
     );
   }
 
+  function mediaCanvas(src, alt, className = '') {
+    const label = alt ? `role="img" aria-label="${escapeHtml(alt)}"` : 'aria-hidden="true"';
+    return `<canvas class="to-media-image ${className}" data-media-source="${escapeHtml(src)}" ${label} hidden></canvas>`;
+  }
+
+  // Keep pixels only for the duration of a render, even if Threads removed the img.
+  function paintedMedia(container) {
+    return container.querySelectorAll('canvas[data-media-source]:not([hidden])');
+  }
+
+  function paintMediaCanvases(container, images = document.images, previews = []) {
+    const pending = container?.querySelectorAll('canvas[data-media-source][hidden]');
+    if (!pending?.length) return;
+    // Copy decoded pixels. Setting a second image's src can issue a fresh request.
+    const loaded = new Map();
+    for (const preview of previews) loaded.set(preview.dataset.mediaSource, preview);
+    for (const image of images) {
+      if (!image.complete || !image.naturalWidth || !image.currentSrc) continue;
+      loaded.set(image.currentSrc, image);
+      if (image.src) loaded.set(image.src, image);
+    }
+    for (const canvas of pending) {
+      const image = loaded.get(canvas.dataset.mediaSource);
+      if (!image) continue;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      const limit = canvas.classList.contains('to-lightbox-img') ? 1600 : 720;
+      const width = image.naturalWidth ?? image.width;
+      const height = image.naturalHeight ?? image.height;
+      const scale = Math.min(1, limit / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.hidden = false;
+    }
+  }
+
   function formatVideoTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
     const total = Math.floor(sec);
@@ -225,6 +262,9 @@
       this._emptyReplyRetries = null;
       this._boundKeydown = this.handleKeydown.bind(this);
       this._boundDocClick = this.handleDocClick.bind(this);
+      this._boundImageLoad = ({ target }) => {
+        if (target instanceof HTMLImageElement) paintMediaCanvases(this.root, [target]);
+      };
     }
 
     // Invalidate the two-layer fingerprints (called when leaving the mail view
@@ -245,6 +285,7 @@
       this.bindStaticEvents();
       document.addEventListener('keydown', this._boundKeydown, true);
       document.addEventListener('click', this._boundDocClick, true);
+      document.addEventListener('load', this._boundImageLoad, true);
       this.renderAll();
     }
 
@@ -252,6 +293,7 @@
       this.stopActiveLiveVideo();
       document.removeEventListener('keydown', this._boundKeydown, true);
       document.removeEventListener('click', this._boundDocClick, true);
+      document.removeEventListener('load', this._boundImageLoad, true);
       if (this.root) {
         this.root.remove();
         this.root = null;
@@ -2066,7 +2108,13 @@
         const prevTop = scrollEl ? scrollEl.scrollTop : 0;
         const slot = pane.querySelector('#to-replies-slot');
         if (slot) {
+          const previews = paintedMedia(slot);
+          const session = this.activeLiveVideo && slot.contains(this.activeLiveVideo.containerEl)
+            ? this.detachLiveVideoForRerender()
+            : null;
           setHtml(slot, this.renderRepliesHtml(replies, isLoadingReplies, isRevealed, post.id));
+          this.resumeLiveVideoAfterRender(session, slot);
+          paintMediaCanvases(slot, document.images, previews);
         }
         if (scrollEl) scrollEl.scrollTop = prevTop;
         return;
@@ -2093,6 +2141,7 @@
         }
       }
 
+      const previews = samePost ? paintedMedia(pane) : [];
       this._lastRenderedReadingId = post.id;
       const postHasLinkThumbs = (post.linkCards || []).some((c) => Boolean(c.thumb));
       const repliesHaveVisualMedia = replies.some(
@@ -2216,21 +2265,22 @@
         </div>
       `;
 
+      paintMediaCanvases(pane, document.images, previews);
       const nextReadingScrollEl = pane.querySelector('.to-reading-scroll');
       if (nextReadingScrollEl && prevReadingScrollTop > 0) {
         nextReadingScrollEl.scrollTop = prevReadingScrollTop;
       }
 
-      if (resumeLiveSession) {
-        const nextWrap = Array.from(pane.querySelectorAll('.to-live-video'))
-          .find((el) => el.dataset.videoKey === resumeLiveSession.videoKey);
-        if (nextWrap) {
-          this.bindLiveVideoSession(resumeLiveSession, nextWrap);
-        } else {
-          this.activeLiveVideo = resumeLiveSession;
-          this.stopActiveLiveVideo();
-        }
-      }
+      this.resumeLiveVideoAfterRender(resumeLiveSession, pane);
+    }
+
+    resumeLiveVideoAfterRender(session, container) {
+      if (!session) return;
+      const nextWrap = Array.from(container.querySelectorAll('.to-live-video'))
+        .find((el) => el.dataset.videoKey === session.videoKey);
+      if (nextWrap && this.bindLiveVideoSession(session, nextWrap)) return;
+      this.activeLiveVideo = session;
+      this.stopActiveLiveVideo();
     }
 
     renderMediaHtml(post, isRevealed, revealTargetId) {
@@ -2244,27 +2294,20 @@
              data-post-id="${escapeHtml(isRevealed ? post.id : revealId)}"
              data-index="${idx}"
              title="${isRevealed ? '點擊放大檢視 (← → 切換)' : '點擊解除模糊'}">
-          <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" />
+          ${mediaCanvas(img.src, img.alt || `圖片附件 #${idx + 1}`)}
+          <span class="to-media-unavailable">圖片未載入，請開啟原文</span>
           ${!isRevealed ? `<div class="to-media-badge"><span>圖片附件 #${idx + 1}（點擊顯示）</span></div>` : ''}
         </div>
       `).join('');
 
       const vidHtml = (post.videos || []).map((v, idx) => {
-        if (v.src && !v.isLiveStream) {
-          return `
-            <div class="to-media-item ${blurClass}"
-                 ${!isRevealed ? `data-action="toggle-reveal-media" data-post-id="${escapeHtml(revealId)}"` : ''}>
-              <video src="${escapeHtml(v.src)}" ${v.poster ? `poster="${escapeHtml(v.poster)}"` : ''} controls muted playsinline preload="metadata"></video>
-              ${!isRevealed ? `<div class="to-media-badge"><span>影片附件 #${idx + 1}（預設靜音）</span></div>` : ''}
-            </div>
-          `;
-        }
         const vKey = escapeHtml(v.videoKey || '');
         return `
           <div class="to-media-item to-live-video ${blurClass}"
                data-video-key="${vKey}"
                ${!isRevealed ? `data-action="toggle-reveal-media" data-post-id="${escapeHtml(revealId)}"` : ''}>
-            <video class="to-live-video-el" autoplay muted playsinline ${v.poster ? `poster="${escapeHtml(v.poster)}"` : ''} ${isRevealed ? `data-action="live-video-toggle" data-video-key="${vKey}"` : ''}></video>
+            <video class="to-live-video-el" autoplay muted playsinline ${isRevealed ? `data-action="live-video-toggle" data-video-key="${vKey}"` : ''}></video>
+            ${v.poster ? mediaCanvas(v.poster, '', 'to-live-video-poster') : ''}
             ${isRevealed ? `
               <div class="to-live-controls">
                 <button class="to-live-ctrl-btn" data-action="live-video-toggle" data-video-key="${vKey}" data-role="play-btn" title="播放 / 暫停">${ICONS.play}</button>
@@ -2436,6 +2479,7 @@
         attachStream();
         syncUI();
       };
+      const showVideoFrame = () => containerEl.classList.add('to-live-has-frame');
 
       const onEnded = () => {
         if (!origVideo.loop) session.wantPlay = false;
@@ -2464,6 +2508,7 @@
       origVideo.addEventListener('timeupdate', syncUI);
       origVideo.addEventListener('durationchange', syncUI);
       origVideo.addEventListener('volumechange', syncUI);
+      mirrorVideo.addEventListener('loadeddata', showVideoFrame);
 
       if (seekEl) {
         seekEl.addEventListener('pointerdown', onSeekStart);
@@ -2486,6 +2531,7 @@
         origVideo.removeEventListener('timeupdate', syncUI);
         origVideo.removeEventListener('durationchange', syncUI);
         origVideo.removeEventListener('volumechange', syncUI);
+        mirrorVideo.removeEventListener('loadeddata', showVideoFrame);
         if (seekEl) {
           seekEl.removeEventListener('pointerdown', onSeekStart);
           seekEl.removeEventListener('pointerup', onSeekEnd);
@@ -2538,6 +2584,7 @@
         }
       } catch (_) {}
       if (s.containerEl) {
+        s.containerEl.classList.remove('to-live-has-frame');
         const playBtn = s.containerEl.querySelector('[data-role="play-btn"]');
         const muteBtn = s.containerEl.querySelector('[data-role="mute-btn"]');
         const seekEl = s.containerEl.querySelector('[data-role="seek"]');
@@ -2599,7 +2646,7 @@
         <a class="to-link-card" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">
           ${c.thumb ? `
             <div class="to-link-card-thumb ${blurClass}">
-              <img src="${escapeHtml(c.thumb)}" alt="" loading="lazy" />
+              ${mediaCanvas(c.thumb, '')}
             </div>
           ` : ''}
           <div class="to-link-card-info">
@@ -2679,7 +2726,8 @@
         slot.innerHTML = `
           <div class="to-modal-backdrop" data-action="close-modal">
             <div class="to-lightbox-wrap">
-              <img class="to-lightbox-img" src="${escapeHtml(cur.src)}" alt="${escapeHtml(cur.alt)}" />
+              ${mediaCanvas(cur.src, cur.alt || '圖片附件', 'to-lightbox-img')}
+              <span class="to-media-unavailable">圖片未載入，請開啟原文</span>
               <div class="to-lightbox-bar">
                 ${images.length > 1 ? `<button class="to-outline-btn" data-action="lightbox-prev">← 上一張</button>` : ''}
                 <span>${index + 1} / ${images.length}</span>
@@ -2689,6 +2737,7 @@
             </div>
           </div>
         `;
+        paintMediaCanvases(slot, document.images, paintedMedia(this.root));
         return;
       }
 

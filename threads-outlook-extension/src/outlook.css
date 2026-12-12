@@ -1136,7 +1136,7 @@ html.to-outlook-active::before {
   cursor: pointer;
 }
 
-.to-media-item img {
+.to-media-item canvas {
   display: block;
   max-width: 100%;
   max-height: 350px;
@@ -1144,12 +1144,12 @@ html.to-outlook-active::before {
   transition: filter 0.22s ease, opacity 0.22s ease;
 }
 
-.to-media-item.blurred img,
+.to-media-item.blurred canvas,
 .to-media-item.blurred video {
   filter: blur(22px) brightness(0.55);
 }
 
-.to-media-item.blurred.hover-peek:hover img,
+.to-media-item.blurred.hover-peek:hover canvas,
 .to-media-item.blurred.hover-peek:hover video {
   filter: blur(4px) brightness(0.92);
 }
@@ -1193,6 +1193,19 @@ html.to-outlook-active::before {
   min-height: 160px;
   max-height: 360px;
   object-fit: contain;
+}
+
+.to-media-item .to-live-video-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.to-live-has-frame .to-live-video-poster {
+  visibility: hidden;
 }
 
 .to-live-controls {
@@ -1308,7 +1321,7 @@ html.to-outlook-active::before {
   border: 1px solid #33363f;
 }
 
-.to-link-card-thumb img {
+.to-link-card-thumb canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1316,11 +1329,11 @@ html.to-outlook-active::before {
   transition: filter 0.2s ease;
 }
 
-.to-link-card-thumb.blurred img {
+.to-link-card-thumb.blurred canvas {
   filter: blur(14px) brightness(0.6);
 }
 
-.to-link-card-thumb.blurred.hover-peek:hover img {
+.to-link-card-thumb.blurred.hover-peek:hover canvas {
   filter: blur(3px) brightness(0.92);
 }
 
@@ -1627,6 +1640,21 @@ html.to-outlook-active::before {
   max-height: 78vh;
   border-radius: 6px;
   box-shadow: 0 12px 42px rgba(0, 0, 0, 0.65);
+}
+
+.to-media-image[hidden],
+.to-media-image:not([hidden]) + .to-media-unavailable {
+  display: none;
+}
+
+.to-media-unavailable {
+  display: block;
+  padding: 48px 24px;
+  color: var(--to-text-secondary);
+}
+
+.to-media-item.blurred .to-media-unavailable {
+  visibility: hidden;
 }
 
 .to-lightbox-bar {

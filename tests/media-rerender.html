@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>閱讀窗格媒體回歸測試</title>
+<output>測試中</output>
+<main id="to-reading-pane"></main>
+<div id="to-modal-slot"></div>
+<script src="../threads-outlook-extension/src/outlook-ui.js"></script>
+<script>
+  const result = document.querySelector('output');
+  window.onerror = (message) => { result.textContent = message; };
+  function check(value, message) {
+    if (!value) throw new Error(message);
+  }
+
+  const source = new Image();
+  document.body.append(source);
+  source.onload = () => {
+    const ui = new TO_OUTLOOK_UI({});
+    ui.root = document.body;
+    const post = { id: 'p', bodyText: '測試', images: [{ src: source.src }], videos: [] };
+    const reply = { id: 'r', images: [], videos: [{ videoKey: 'v' }] };
+    ui.getSelectedPost = () => post;
+    ui.expandedRepliesIds.add(post.id);
+    ui.repliesByPostId.set(post.id, [reply]);
+    ui.renderReadingPane();
+    source.remove();
+    post.likeCount = 1;
+    ui.renderReadingPane();
+    ui.lightbox = { images: post.images, index: 0 };
+    ui.renderModal();
+    const photo = document.querySelector('.to-lightbox-img');
+    check(!photo.hidden && photo.getContext('2d').getImageData(0, 0, 1, 1).data[2] === 255,
+      '移除原圖後重繪並開啟燈箱應保留藍色像素');
+
+    const wrap = document.querySelector('#to-replies-slot .to-live-video');
+    const original = document.createElement('video');
+    const stream = document.createElement('canvas').captureStream();
+    let stopped = false;
+    original.pause = () => { stopped = true; };
+    check(ui.bindLiveVideoSession({ videoKey: 'v', origVideo: original, stream }, wrap), '初始綁定失敗');
+    reply.isLiked = true;
+    ui.renderReadingPane();
+    const next = document.querySelector('#to-replies-slot .to-live-video');
+    check(next !== wrap && next.querySelector('video').srcObject === stream && !stopped,
+      '按讚後應沿用播放中的串流');
+    ui.repliesByPostId.set(post.id, []);
+    ui.renderReadingPane();
+    check(!ui.activeLiveVideo && stopped && stream.getTracks()[0].readyState === 'ended',
+      '移除回覆後應暫停原始影片並停止串流');
+    result.textContent = 'PASS';
+  };
+  source.src = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="blue"/></svg>');
+</script>

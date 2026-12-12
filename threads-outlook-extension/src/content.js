@@ -25,30 +25,26 @@
   let observer = null;
   let titleObserver = null;
   let scrapeTimer = null;
-  let originalTitle = document.title;
+  let originalTitle = window.TO_ORIGINAL_TITLE || document.title;
+  let appliedTabTitle = null;
   let originalFaviconHrefs = [];
   let lastUrl = location.href;
 
   function hasChromeStorage() {
-    return typeof chrome !== 'undefined' && Boolean(chrome.storage?.sync);
+    return typeof chrome !== 'undefined' && Boolean(chrome.storage?.local);
   }
 
-  function loadSettings() {
-    return new Promise((resolve) => {
-      if (!hasChromeStorage()) {
-        resolve({ ...DEFAULT_SETTINGS });
-        return;
-      }
-      chrome.storage.sync.get(Object.keys(DEFAULT_SETTINGS), (data) => {
-        resolve({ ...DEFAULT_SETTINGS, ...(data || {}) });
-      });
-    });
+  async function loadSettings() {
+    if (!hasChromeStorage()) return { ...DEFAULT_SETTINGS };
+    await chrome.runtime.sendMessage({ type: 'ENSURE_LOCAL_SETTINGS' }).catch(() => {});
+    const data = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
+    return { ...DEFAULT_SETTINGS, ...data };
   }
 
   function saveSettings(partial) {
     settings = { ...settings, ...partial };
     if (hasChromeStorage()) {
-      chrome.storage.sync.set(partial);
+      chrome.storage.local.set(partial);
     }
     syncBootCache();
   }
@@ -62,7 +58,6 @@
         JSON.stringify({
           enabled: Boolean(settings.enabled),
           disguiseTab: Boolean(settings.disguiseTab),
-          tabTitle: currentTabTitle(),
           theme: isGmail() ? 'gmail' : 'outlook'
         })
       );
@@ -93,11 +88,10 @@
   function enforceTabDisguise() {
     const targetTitle = currentTabTitle();
     if (document.title !== targetTitle) {
-      if (!originalTitle || originalTitle === targetTitle) {
-        originalTitle = 'Threads';
-      }
+      if (document.title && document.title !== appliedTabTitle) originalTitle = document.title;
       document.title = targetTitle;
     }
+    appliedTabTitle = targetTitle;
 
     const fav = currentFavicon();
     const ourIcons = [OUTLOOK_FAVICON_DATA_URI, GMAIL_FAVICON_DATA_URI];
@@ -123,7 +117,6 @@
 
   function applyTabDisguise(active) {
     const shouldDisguise = active && settings.disguiseTab;
-    const targetTitle = currentTabTitle();
 
     if (shouldDisguise) {
       enforceTabDisguise();
@@ -142,9 +135,10 @@
         titleObserver.disconnect();
         titleObserver = null;
       }
-      if (originalTitle && document.title === targetTitle) {
-        document.title = originalTitle;
+      if (appliedTabTitle && document.title === appliedTabTitle) {
+        document.title = originalTitle && originalTitle !== appliedTabTitle ? originalTitle : 'Threads';
       }
+      appliedTabTitle = null;
       if (originalFaviconHrefs.length) {
         originalFaviconHrefs.forEach(({ el, href }) => {
           if (el && href) el.setAttribute('href', href);
@@ -198,9 +192,16 @@
     clearTimeout(scrapeTimer);
   }
 
+  function finishBoot() {
+    if (!document.documentElement.classList.contains('to-outlook-boot')) return;
+    originalTitle = window.TO_ORIGINAL_TITLE || originalTitle;
+    appliedTabTitle = window.TO_BOOT_TITLE || appliedTabTitle;
+    document.documentElement.classList.remove('to-outlook-boot');
+  }
+
   function activate() {
     document.documentElement.classList.add('to-outlook-active');
-    document.documentElement.classList.remove('to-outlook-boot');
+    finishBoot();
     applyThemeClass(true);
     if (!ui) {
       ui = new window.TO_OUTLOOK_UI(settings);
@@ -217,7 +218,8 @@
   }
 
   function deactivate() {
-    document.documentElement.classList.remove('to-outlook-active', 'to-outlook-boot', 'to-theme-gmail');
+    finishBoot();
+    document.documentElement.classList.remove('to-outlook-active', 'to-theme-gmail');
     stopObserver();
     if (ui) {
       ui.unmount();
@@ -279,12 +281,11 @@
 
   if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'sync') return;
-      const patch = {};
-      for (const [k, v] of Object.entries(changes)) {
-        patch[k] = v.newValue;
-      }
-      applySettings(patch);
+      if (area !== 'local') return;
+      const patch = Object.entries(changes)
+        .filter(([key]) => Object.hasOwn(DEFAULT_SETTINGS, key))
+        .map(([key, change]) => [key, change.newValue ?? DEFAULT_SETTINGS[key]]);
+      if (patch.length) applySettings(Object.fromEntries(patch));
     });
   }
 
@@ -311,7 +312,7 @@
     if (settings.enabled) {
       activate();
     } else {
-      document.documentElement.classList.remove('to-outlook-boot', 'to-theme-gmail');
+      deactivate();
     }
   }
 
