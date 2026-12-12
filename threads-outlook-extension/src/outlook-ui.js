@@ -1244,6 +1244,10 @@
           if (res?.ok) {
             this.showToast('已同步讚狀態至 Threads');
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 350);
+          } else if (res?.reason === 'not-found') {
+            this.showToast('找不到按讚按鈕（Threads 版面可能已更新），請稍後再試');
+          } else if (res?.reason === 'detached') {
+            this.showToast('這則貼文已不在 Threads 頁面上，請開啟原文後再按讚');
           } else {
             this.showToast('請確認已在 Threads 登入後再互動');
           }
@@ -1254,8 +1258,12 @@
           if (this.bossMode) return;
           const res = window.TO_PARSER?.triggerAction(postId, 'repost');
           if (res?.ok) {
-            this.showToast('已觸發 Threads 轉發');
-            setTimeout(() => window.TO_CONTENT?.forceRescrape(), 400);
+            this.showToast('已同步轉發狀態至 Threads');
+            setTimeout(() => window.TO_CONTENT?.forceRescrape(), 900);
+          } else if (res?.reason === 'not-found') {
+            this.showToast('找不到轉發按鈕（Threads 版面可能已更新），請稍後再試');
+          } else if (res?.reason === 'detached') {
+            this.showToast('這則貼文已不在 Threads 頁面上，請開啟原文後再轉發');
           } else {
             this.showToast('請先開啟原始貼文或登入 Threads');
           }
