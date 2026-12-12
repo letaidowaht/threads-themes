@@ -10,6 +10,7 @@ on:
       - package.json
       - scripts/**
       - threads-outlook-extension/manifest.json
+      - threads-outlook-extension/src/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 

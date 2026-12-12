@@ -2,7 +2,7 @@ name: Release
 
 # main is protected, so every push here is a merged PR. Each one is checked and
 # built again; if package.json carries a version with no GitHub Release yet,
-# tag v<version> and its release (zip attached) are created automatically.
+# tag v<version> and its release (ZIPs and userscript attached) are created automatically.
 # Bump the version inside a PR with: npm run bump:patch
 on:
   push:
@@ -60,6 +60,7 @@ jobs:
           gh release create "$v" \
             dist/threads-themes-$v.zip \
             dist/threads-themes.zip \
+            dist/threads-themes.user.js \
             --target "${{ github.sha }}" \
             --title "$v" \
             --generate-notes
@@ -67,5 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: threads-themes-v${{ steps.meta.outputs.version }}
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/threads-themes.user.js
           if-no-files-found: error

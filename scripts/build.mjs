@@ -1,11 +1,13 @@
 // Packages the extension and the install page into dist/:
 //   dist/threads-themes-v<version>.zip   versioned release asset
 //   dist/threads-themes.zip              stable name for ".../releases/latest/download/"
+//   dist/threads-themes.user.js         standalone userscript for release and Pages
 //   dist/site/                           static install page (GitHub Pages)
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check } from './check.mjs';
 import { DIST_DIR, EXT_DIR, ROOT, listFiles, repoSlug } from './lib.mjs';
+import { buildUserscript } from './userscript.mjs';
 import { createZip } from './zip.mjs';
 
 const { manifest, pkg } = check();
@@ -23,10 +25,15 @@ writeFileSync(join(DIST_DIR, versionedName), zip);
 writeFileSync(join(DIST_DIR, 'threads-themes.zip'), zip);
 console.log(`✔ ${versionedName} (${files.length} files, ${(zip.length / 1024).toFixed(1)} KiB)`);
 
-// Install page
 const slug = repoSlug(pkg);
+const userscript = join(DIST_DIR, 'threads-themes.user.js');
+writeFileSync(userscript, buildUserscript(manifest, slug));
+console.log('✔ threads-themes.user.js');
+
+// Install page
 const siteOut = join(DIST_DIR, 'site');
 cpSync(join(ROOT, 'site'), siteOut, { recursive: true });
+cpSync(userscript, join(siteOut, 'threads-themes.user.js'));
 const indexPath = join(siteOut, 'index.html');
 const html = readFileSync(indexPath, 'utf8')
   .replaceAll('{{VERSION}}', version)

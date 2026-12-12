@@ -1,9 +1,17 @@
 # Threads Themes
 
-這是一個 Chrome / Edge 擴充套件（Manifest V3），可以把 Threads 換成郵件信箱的外觀。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有圖片模糊、老闆鍵（`Esc`）、分頁偽裝等功能。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+Threads Themes 可以把 Threads 換成郵件信箱的外觀。你可以選擇安裝 Chrome / Edge 擴充套件（Manifest V3）或使用者腳本（Tampermonkey / Greasemonkey）。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有圖片模糊、老闆鍵（`Esc`）、分頁偽裝等功能。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
 
 - 下載：[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)
 - 安裝頁：GitHub Pages（由 `pages.yml` 部署）
+
+## 安裝使用者腳本
+
+1. 安裝 [Tampermonkey](https://www.tampermonkey.net/) 或 Firefox 的 [Greasemonkey](https://addons.mozilla.org/firefox/addon/greasemonkey/)。使用 Chromium 系瀏覽器時，請在 Tampermonkey 的擴充功能詳細資料中開啟「允許使用者指令碼」（Allow User Scripts）。
+2. 在安裝頁點「安裝使用者腳本」並確認安裝，或從[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)下載 `threads-themes.user.js`，在腳本管理器中匯入。若該版本尚未提供腳本，可依下方開發步驟自行建置。
+3. 重新整理 [Threads](https://www.threads.com/)。請勿同時啟用本專案的擴充套件和腳本，以免載入兩次。
+
+從 Outlook 的「檢視」或 Gmail 的齒輪選單切換主題。按 `Esc` 切換工作郵件，按 `Alt+Shift+O` 在原版 Threads 與信箱之間切換。腳本管理器的選單也可以切換介面、設定分頁偽裝、顯示信箱、收件人名稱及分頁標題。其他已開啟的分頁重新整理後套用設定。
 
 ## 文件
 
@@ -25,8 +33,11 @@ scripts/                     npm 腳本：檢查、打包、同步版本號（�
 
 ```bash
 npm run check   # 檢查 manifest、檔案參照、JS 語法，以及版本號是否一致
-npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes.zip 和 dist/site/
+npm run build   # 在 dist/ 產生兩份擴充套件 ZIP、threads-themes.user.js 和 site/
+node --test scripts/userscript.test.mjs  # 建置後檢查腳本、安裝連結及設定讀取
 ```
+
+`scripts/userscript.mjs` 依照 manifest 的版本、網址和載入順序，將兩套 CSS、啟動程式和內容腳本包成單一檔案。GitHub Pages 使用同一份腳本，安裝連結指向 `./threads-themes.user.js`。測試 PR 時可以從 CI 的 artifact 取得腳本。
 
 ## 協作規則（給人和 AI 都適用）
 
@@ -82,8 +93,8 @@ npm run build   # 輸出 dist/threads-themes-v<版本>.zip、dist/threads-themes
 
 | 時機 | Workflow | 做什麼 |
 |---|---|---|
-| 開 PR 到 `main` | **CI** | check + build，zip 以 artifact 保留；這是合併前的必要檢查 |
-| 合併進 `main` | **Release** | 再跑一次 check + build；如果是新版本號，自動建立 tag 和 GitHub Release |
+| 開 PR 到 `main` | **CI** | check + build，測試腳本並將 ZIP 與使用者腳本存為 artifact；這是合併前的必要檢查 |
+| 合併進 `main` | **Release** | 再跑一次 check + build；如果是新版本號，自動建立 tag 和 GitHub Release，附上 ZIP 與使用者腳本 |
 | 合併進 `main` | **Deploy install page** | 部署安裝頁到 GitHub Pages |
 
 一般修改：
