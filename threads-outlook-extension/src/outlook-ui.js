@@ -82,11 +82,17 @@
     return `<canvas class="to-media-image ${className}" data-media-source="${escapeHtml(src)}" ${label} hidden></canvas>`;
   }
 
-  function paintMediaCanvases(container, images = document.images) {
+  // Keep pixels only for the duration of a render, even if Threads removed the img.
+  function paintedMedia(container) {
+    return container.querySelectorAll('canvas[data-media-source]:not([hidden])');
+  }
+
+  function paintMediaCanvases(container, images = document.images, previews = []) {
     const pending = container?.querySelectorAll('canvas[data-media-source][hidden]');
     if (!pending?.length) return;
     // Copy decoded pixels. Setting a second image's src can issue a fresh request.
     const loaded = new Map();
+    for (const preview of previews) loaded.set(preview.dataset.mediaSource, preview);
     for (const image of images) {
       if (!image.complete || !image.naturalWidth || !image.currentSrc) continue;
       loaded.set(image.currentSrc, image);
@@ -98,9 +104,11 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) continue;
       const limit = canvas.classList.contains('to-lightbox-img') ? 1600 : 720;
-      const scale = Math.min(1, limit / Math.max(image.naturalWidth, image.naturalHeight));
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const width = image.naturalWidth ?? image.width;
+      const height = image.naturalHeight ?? image.height;
+      const scale = Math.min(1, limit / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       canvas.hidden = false;
     }
@@ -2100,8 +2108,13 @@
         const prevTop = scrollEl ? scrollEl.scrollTop : 0;
         const slot = pane.querySelector('#to-replies-slot');
         if (slot) {
+          const previews = paintedMedia(slot);
+          const session = this.activeLiveVideo && slot.contains(this.activeLiveVideo.containerEl)
+            ? this.detachLiveVideoForRerender()
+            : null;
           setHtml(slot, this.renderRepliesHtml(replies, isLoadingReplies, isRevealed, post.id));
-          paintMediaCanvases(slot);
+          this.resumeLiveVideoAfterRender(session, slot);
+          paintMediaCanvases(slot, document.images, previews);
         }
         if (scrollEl) scrollEl.scrollTop = prevTop;
         return;
@@ -2128,6 +2141,7 @@
         }
       }
 
+      const previews = samePost ? paintedMedia(pane) : [];
       this._lastRenderedReadingId = post.id;
       const postHasLinkThumbs = (post.linkCards || []).some((c) => Boolean(c.thumb));
       const repliesHaveVisualMedia = replies.some(
@@ -2251,22 +2265,22 @@
         </div>
       `;
 
-      paintMediaCanvases(pane);
+      paintMediaCanvases(pane, document.images, previews);
       const nextReadingScrollEl = pane.querySelector('.to-reading-scroll');
       if (nextReadingScrollEl && prevReadingScrollTop > 0) {
         nextReadingScrollEl.scrollTop = prevReadingScrollTop;
       }
 
-      if (resumeLiveSession) {
-        const nextWrap = Array.from(pane.querySelectorAll('.to-live-video'))
-          .find((el) => el.dataset.videoKey === resumeLiveSession.videoKey);
-        if (nextWrap) {
-          this.bindLiveVideoSession(resumeLiveSession, nextWrap);
-        } else {
-          this.activeLiveVideo = resumeLiveSession;
-          this.stopActiveLiveVideo();
-        }
-      }
+      this.resumeLiveVideoAfterRender(resumeLiveSession, pane);
+    }
+
+    resumeLiveVideoAfterRender(session, container) {
+      if (!session) return;
+      const nextWrap = Array.from(container.querySelectorAll('.to-live-video'))
+        .find((el) => el.dataset.videoKey === session.videoKey);
+      if (nextWrap && this.bindLiveVideoSession(session, nextWrap)) return;
+      this.activeLiveVideo = session;
+      this.stopActiveLiveVideo();
     }
 
     renderMediaHtml(post, isRevealed, revealTargetId) {
@@ -2723,7 +2737,7 @@
             </div>
           </div>
         `;
-        paintMediaCanvases(slot);
+        paintMediaCanvases(slot, document.images, paintedMedia(this.root));
         return;
       }
 
