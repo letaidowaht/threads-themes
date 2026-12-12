@@ -300,6 +300,9 @@
     forceRescrape() {
       scheduleScrape(30);
     },
+    getSettings() {
+      return { ...settings };
+    },
     getUI() {
       return ui;
     }
@@ -307,6 +310,10 @@
 
   async function init() {
     settings = await loadSettings();
+    // boot.js may already have replaced the title before this script ran.
+    if (document.documentElement.classList.contains('to-outlook-boot') && (!originalTitle || originalTitle === currentTabTitle())) {
+      originalTitle = 'Threads';
+    }
     syncBootCache();
     if (settings.enabled) {
       activate();

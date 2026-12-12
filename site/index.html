@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Threads Themes — 把 Threads 變成信箱介面</title>
-  <meta name="description" content="Chrome / Edge 擴充功能：將 Threads 介面偽裝成深色郵件或淺色郵件信箱，附老闆鍵與圖片模糊。" />
+  <meta name="description" content="Tampermonkey / Greasemonkey 使用者腳本與 Chrome / Edge 擴充功能：將 Threads 介面偽裝成深色郵件或淺色郵件信箱，附老闆鍵與圖片模糊。" />
   <link rel="icon" href="icon128.png" />
   <style>
     :root {
@@ -82,12 +82,25 @@
     </p>
     <div class="cta">
       <a class="btn primary" href="{{DOWNLOAD_URL}}">下載 v{{VERSION}}（.zip）</a>
+      <a class="btn" href="./threads-themes.user.js">安裝使用者腳本</a>
       <a class="btn" href="{{REPO_URL}}/releases">所有版本</a>
       <a class="btn" href="{{REPO_URL}}">原始碼</a>
     </div>
 
     <section>
-      <h2>安裝（Chrome / Edge）</h2>
+      <h2>使用者腳本（Tampermonkey / Greasemonkey）</h2>
+      <div class="card">
+        <ol>
+          <li>安裝 <a href="https://www.tampermonkey.net/">Tampermonkey</a> 或 Firefox 的 <a href="https://addons.mozilla.org/firefox/addon/greasemonkey/">Greasemonkey</a>。使用 Chromium 系瀏覽器時，請在 Tampermonkey 的擴充功能詳細資料中開啟「允許使用者指令碼」（Allow User Scripts）。</li>
+          <li>按上方「安裝使用者腳本」並確認安裝。腳本和下方的擴充功能擇一啟用即可。</li>
+          <li>重新整理 Threads。在 Outlook 的「檢視」或 Gmail 的齒輪選單切換主題。</li>
+          <li>按 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> 切換原版與信箱。也可以從腳本管理器選單切換，或修改分頁標題、顯示信箱與收件人名稱。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>擴充功能（Chrome / Edge）</h2>
       <div class="card">
         <ol>
           <li>下載上方的 zip 並解壓縮到一個固定的資料夾（之後不要刪除或搬移）。</li>
@@ -102,7 +115,7 @@
     <section>
       <h2>功能</h2>
       <div class="grid">
-        <div class="card"><h3>兩種主題</h3><p>深色企業郵件風格，或淺色網頁信箱風格，可在擴充功能彈出視窗切換。</p></div>
+        <div class="card"><h3>兩種主題</h3><p>深色企業郵件風格，或淺色網頁信箱風格，可在信箱內切換。</p></div>
         <div class="card"><h3>圖片隱私</h3><p>圖片與影片預設模糊，懸停微預覽、點擊或按 Space 才顯示。</p></div>
         <div class="card"><h3>老闆鍵</h3><p>按 Esc 立刻換成逼真的工作通知郵件，再按一次返回。</p></div>
         <div class="card"><h3>分頁偽裝</h3><p>分頁標題與圖示同步換成信箱樣式，重新整理時也不會閃回原頁。</p></div>
@@ -119,7 +132,7 @@
           <tr><td><kbd>↑</kbd> <kbd>↓</kbd> 或 <kbd>k</kbd> <kbd>j</kbd></td><td>上一封／下一封</td></tr>
           <tr><td><kbd>Space</kbd></td><td>顯示或隱藏目前郵件的圖片與影片</td></tr>
           <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>燈箱內切換圖片</td></tr>
-          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>全站開關偽裝模式</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>切換信箱與原版 Threads</td></tr>
         </table>
       </div>
     </section>

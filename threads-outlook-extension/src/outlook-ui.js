@@ -271,16 +271,16 @@
           <div class="to-menubar-left">
             <button class="to-hamburger-btn" data-action="toggle-folders" title="展開/摺疊資料夾窗格">${ICONS.hamburger}</button>
             <div class="to-gm-brand to-gm-only">${GM.logo}<span>Gmail</span></div>
-            <button class="to-menu-tab to-ol-only" data-action="menu-file">檔案</button>
+            <button class="to-menu-tab to-ol-only" data-action="menu-file" data-has-dropdown="1">檔案</button>
             <button class="to-menu-tab active to-ol-only" data-action="menu-home">首頁</button>
-            <button class="to-menu-tab to-ol-only" data-action="menu-view">檢視</button>
+            <button class="to-menu-tab to-ol-only" data-action="menu-view" data-has-dropdown="1">檢視</button>
             <button class="to-menu-tab to-ol-only" data-action="menu-help">說明</button>
           </div>
           <div class="to-menubar-center">
             <div class="to-search-wrap">
               ${ICONS.search}
               <input class="to-search-input" type="text" placeholder="搜尋郵件、寄件者或主題..." />
-              <button class="to-search-clear" data-action="clear-search" style="display:none" title="清除搜尋">✕</button>
+              <button class="to-search-clear" data-action="clear-search" title="清除搜尋">✕</button>
               <button class="to-gm-search-tune to-gm-only" data-action="list-filter" data-has-dropdown="1" title="顯示搜尋選項">${GM.tune}</button>
             </div>
           </div>
@@ -323,6 +323,7 @@
       const searchInput = this.root.querySelector('.to-search-input');
       const clearBtn = this.root.querySelector('.to-search-clear');
 
+      clearBtn.style.display = 'none';
       searchInput.addEventListener('input', (e) => {
         this.searchQuery = e.target.value.trim();
         clearBtn.style.display = this.searchQuery ? 'inline-block' : 'none';
@@ -1036,6 +1037,7 @@
           break;
         case 'menu-view':
           this.openDropdown(el, [
+            { label: this.isGmail() ? '切換至 Outlook（深色）' : '切換至 Gmail（淺色）', onClick: () => window.TO_CONTENT?.updateOption('theme', this.isGmail() ? 'outlook' : 'gmail') },
             { label: `${this.settings.blurMedia ? '✓ ' : ''}預設模糊圖片與影片`, onClick: () => window.TO_CONTENT?.updateOption('blurMedia', !this.settings.blurMedia) },
             { label: `${this.settings.hoverPeek ? '✓ ' : ''}滑鼠懸停微預覽圖片`, onClick: () => window.TO_CONTENT?.updateOption('hoverPeek', !this.settings.hoverPeek) },
             { label: `${this.settings.externalPrefix ? '✓ ' : ''}主旨顯示 [外部郵件] 前綴`, onClick: () => window.TO_CONTENT?.updateOption('externalPrefix', !this.settings.externalPrefix) },
@@ -2726,10 +2728,14 @@
       }
       const { top, left, items } = this.dropdown;
       slot.innerHTML = `
-        <div class="to-dropdown-menu" style="top:${top}px;left:${left}px">
+        <div class="to-dropdown-menu">
           ${items.map((it, i) => `<button class="to-dropdown-item" data-dd-idx="${i}">${escapeHtml(it.label)}</button>`).join('')}
         </div>
       `;
+      // Firefox may block style attributes in HTML inserted by a userscript.
+      const menu = slot.querySelector('.to-dropdown-menu');
+      menu.style.top = `${top}px`;
+      menu.style.left = `${left}px`;
       slot.querySelectorAll('[data-dd-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.ddIdx);
