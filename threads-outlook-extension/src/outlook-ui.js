@@ -245,6 +245,11 @@
       this.bindStaticEvents();
       document.addEventListener('keydown', this._boundKeydown, true);
       document.addEventListener('click', this._boundDocClick, true);
+      // Failed image loads (expired CDN URLs etc.) degrade to a placeholder
+      // instead of a broken-image icon. error events don't bubble, so capture.
+      root.addEventListener('error', (e) => {
+        if (e.target?.tagName === 'IMG') e.target.classList.add('to-img-error');
+      }, true);
       this.renderAll();
     }
 

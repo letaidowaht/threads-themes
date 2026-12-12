@@ -1144,6 +1144,14 @@ html.to-outlook-active::before {
   transition: filter 0.22s ease, opacity 0.22s ease;
 }
 
+/* Image failed to load (expired CDN URL etc.): neutral placeholder */
+.to-media-item img.to-img-error {
+  min-width: 120px;
+  min-height: 90px;
+  background: #1c1d22;
+  opacity: 0.35;
+}
+
 .to-media-item.blurred img,
 .to-media-item.blurred video {
   filter: blur(22px) brightness(0.55);
