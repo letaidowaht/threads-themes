@@ -7,10 +7,19 @@
   const BOOT_KEY = 'to-outlook-boot';
   const root = document.documentElement;
 
-  let cache = { enabled: true, disguiseTab: true, tabTitle: '郵件 - Outlook' };
+  let cache = { enabled: true, disguiseTab: true, theme: 'outlook' };
   try {
-    const raw = localStorage.getItem(BOOT_KEY);
-    if (raw) cache = { ...cache, ...JSON.parse(raw) };
+    const stored = JSON.parse(localStorage.getItem(BOOT_KEY));
+    if (stored) {
+      cache = {
+        enabled: stored.enabled !== false,
+        disguiseTab: stored.disguiseTab !== false,
+        theme: stored.theme === 'gmail' ? 'gmail' : 'outlook'
+      };
+      if (Object.hasOwn(stored, 'tabTitle')) {
+        localStorage.setItem(BOOT_KEY, JSON.stringify(cache));
+      }
+    }
   } catch (_) {}
 
   if (!cache.enabled) return;
@@ -20,9 +29,13 @@
 
   // Keep the tab title disguised from the very first frame until content.js takes over.
   if (cache.disguiseTab) {
-    const title = cache.tabTitle || '郵件 - Outlook';
+    const title = cache.theme === 'gmail' ? 'Inbox - Gmail' : '郵件 - Outlook';
+    window.TO_BOOT_TITLE = title;
     const enforce = () => {
-      if (document.title !== title) document.title = title;
+      if (document.title !== title) {
+        if (document.title) window.TO_ORIGINAL_TITLE = document.title;
+        document.title = title;
+      }
     };
     const mo = new MutationObserver(() => {
       if (!root.classList.contains('to-outlook-boot')) {

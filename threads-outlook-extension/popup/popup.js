@@ -39,7 +39,8 @@ async function notifyThreadsTabs(patch) {
 }
 
 async function initPopup() {
-  const stored = await chrome.storage.sync.get(Object.keys(DEFAULT_SETTINGS));
+  await chrome.runtime.sendMessage({ type: 'ENSURE_LOCAL_SETTINGS' }).catch(() => {});
+  const stored = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
   const settings = { ...DEFAULT_SETTINGS, ...stored };
 
   for (const k of BOOL_KEYS) {
@@ -48,7 +49,7 @@ async function initPopup() {
     el.checked = Boolean(settings[k]);
     el.addEventListener('change', async () => {
       const patch = { [k]: el.checked };
-      await chrome.storage.sync.set(patch);
+      await chrome.storage.local.set(patch);
       await notifyThreadsTabs(patch);
     });
   }
@@ -58,7 +59,7 @@ async function initPopup() {
     themeEl.value = settings.theme === 'gmail' ? 'gmail' : 'outlook';
     themeEl.addEventListener('change', async () => {
       const patch = { theme: themeEl.value };
-      await chrome.storage.sync.set(patch);
+      await chrome.storage.local.set(patch);
       await notifyThreadsTabs(patch);
     });
   }
@@ -73,7 +74,7 @@ async function initPopup() {
       debounceTimer = setTimeout(async () => {
         const val = el.value.trim() || DEFAULT_SETTINGS[k];
         const patch = { [k]: val };
-        await chrome.storage.sync.set(patch);
+        await chrome.storage.local.set(patch);
         await notifyThreadsTabs(patch);
       }, 250);
     });

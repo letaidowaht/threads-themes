@@ -62,7 +62,7 @@
 ## 設定怎麼傳到頁面
 
 ```
-popup.js ──chrome.storage.sync.set(patch)──► storage ──onChanged──► content.js
+popup.js ──chrome.storage.local.set(patch)─► storage ──onChanged──► content.js
         └─chrome.tabs.sendMessage(SETTINGS_UPDATED)─────────────► content.js
                                                                     │ applySettings()
                                                                     ├─ syncBootCache()   → localStorage（給下次重新整理時的 boot.js 用）
@@ -72,7 +72,8 @@ popup.js ──chrome.storage.sync.set(patch)──► storage ──onChanged�
 ```
 
 - 每次變更都會走**兩條路**：寫進 storage，再直接送訊息給分頁。直接送訊息是為了讓開著的分頁馬上更新；寫進 storage 是為了保存設定，也讓其他分頁同步。代價是 `applySettings()` 會被呼叫兩次，不過結果一樣。
-- 擴充套件第一次安裝時，`background.js` 會把預設值寫進 storage。
+- 第一次讀取設定時，`background.js` 會將預設值與舊版同步設定寫入本機儲存。後續只更新本機設定。
+- 網站的啟動快取只保存啟用狀態、主題與分頁偽裝開關。啟動時先用主題的預設標題，讀取本機設定後再套用自訂標題。
 - `DEFAULT_SETTINGS` 目前有三份（`background.js`、`content.js`、`popup.js`），新增設定時三份都要改。詳見 README 的「協作規則」。
 
 ## 已知問題與待改善
