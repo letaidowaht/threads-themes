@@ -83,7 +83,7 @@ async function initPopup() {
 
   const themeEl = document.getElementById('opt-theme');
   if (themeEl) {
-    themeEl.value = settings.theme === 'gmail' ? 'gmail' : 'outlook';
+    themeEl.value = ['gmail', 'github'].includes(settings.theme) ? settings.theme : 'outlook';
     themeEl.addEventListener('change', async () => {
       const patch = { theme: themeEl.value };
       await chrome.storage.local.set(patch);

@@ -337,7 +337,101 @@
     { time: '4:00 – 4:30 PM', title: 'Cross-team requirements and test schedule alignment', location: 'Room 301', color: '#8764b8' }
   ];
 
+  // GitHub theme boss key: pull requests waiting for review instead of mail.
+  const pr = (id, author, title, hours, state, unread, body) => ({
+    id,
+    isBossMock: true,
+    author,
+    email: `${author}@users.noreply.github.example`,
+    avatarLetter: author[0].toUpperCase(),
+    avatarColor: ['#1b4d7a', '#2f6b3a', '#7a3b1b', '#5b2f7a', '#1e6091', '#7a1b4d', '#3d5a1b'][Number(id.slice(-1)) % 7],
+    subject: title,
+    preview: '',
+    timestamp: now - hours * HOUR,
+    timeLabel: '',
+    fullTimeLabel: '',
+    bucket: hours < 24 ? '今天' : '本週',
+    unread,
+    ghState: state,
+    blockedBanner: false,
+    bodyHtml: `<div class="to-mock-card to-gh-prbody">${body}</div>`
+  });
+  const prBody = (h) => `
+    <h3 class="to-mock-heading">${h.summaryTitle}</h3>
+    <p>${h.summary}</p>
+    <h3 class="to-mock-heading">${h.changesTitle}</h3>
+    <ul>${h.changes.map((c) => `<li>${c}</li>`).join('')}</ul>
+    <h3 class="to-mock-heading">${h.testTitle}</h3>
+    <ul class="to-gh-tasklist">${h.tests.map(([done, c]) => `<li><input type="checkbox" disabled ${done ? 'checked' : ''}> ${c}</li>`).join('')}</ul>
+  `;
+
+  const ZH_H = { summaryTitle: '摘要', changesTitle: '變更內容', testTitle: '測試計畫' };
+  const EN_H = { summaryTitle: 'Summary', changesTitle: 'Changes', testTitle: 'Test plan' };
+
+  const ZH_PRS = [
+    pr('boss-1', 'kevin-lin', 'feat(checkout): 結帳頁支援 Apple Pay 與 Google Pay', 2, 'open', true, prBody({ ...ZH_H,
+      summary: '在單頁結帳流程加入行動支付選項，裝置不支援時自動隱藏按鈕。',
+      changes: ['新增 <code>PaymentRequestButton</code> 元件', '後端 <code>/api/payments/intent</code> 加上錢包類型參數', '更新結帳頁的 E2E 測試'],
+      tests: [[true, '單元測試通過'], [true, 'Staging 用測試卡完成付款'], [false, 'iOS Safari 實機驗證']] })),
+    pr('boss-2', 'amy-chen', 'perf(reports): 夜間批次報表改用唯讀副本，查詢時間降低 42%', 5, 'open', true, prBody({ ...ZH_H,
+      summary: '把每日對帳批次移到唯讀副本，並重建報表叢集的複合索引。',
+      changes: ['新增 <code>REPORTING_READ_REPLICA_URL</code> 設定', '重建 <code>orders(created_at, status)</code> 索引', '批次排程從 02:00 改為 03:30'],
+      tests: [[true, 'P95 查詢延遲 310 ms → 178 ms'], [true, '報表數字與舊版逐筆比對一致'], [true, 'Rollback 腳本演練']] })),
+    pr('boss-3', 'jason-wu', 'fix(auth): 修正 SSO 登入後 refresh token 未輪替的問題', 9, 'open', false, prBody({ ...ZH_H,
+      summary: '登入後第一次換發 token 時沒有作廢舊的 refresh token，這個 PR 補上輪替與重放偵測。',
+      changes: ['<code>TokenService.rotate()</code> 寫入新 token 前先作廢舊 token', '偵測到重放時強制登出該使用者的所有工作階段', '補上稽核紀錄'],
+      tests: [[true, '新增重放攻擊的整合測試'], [false, '資安團隊 review']] })),
+    pr('boss-4', 'mei-huang', 'chore(deps): 升級 React 19 與相關套件', 20, 'open', false, prBody({ ...ZH_H,
+      summary: '例行相依套件升級，順便移除已棄用的 <code>defaultProps</code> 寫法。',
+      changes: ['react / react-dom 18.3 → 19.1', '更新 eslint 規則', '移除 3 個不再使用的 polyfill'],
+      tests: [[true, 'CI 全部通過'], [true, '主要頁面視覺回歸測試無差異']] })),
+    pr('boss-5', 'tony-lee', 'docs(api): 更新合作夥伴 API v2.4 規格與 staging 部署說明', 30, 'open', false, prBody({ ...ZH_H,
+      summary: '同步本週與合作夥伴確認的欄位調整，並補上 staging 部署步驟。',
+      changes: ['OpenAPI 規格新增 <code>settlement_currency</code> 欄位', '補上 webhook 重試策略說明', '新增 staging 部署 checklist'],
+      tests: [[true, '規格通過 lint'], [false, '合作夥伴確認']] })),
+    pr('boss-6', 'amy-chen', 'refactor(dashboard): 拆分 KPI 卡片元件並加上快取', 50, 'merged', false, prBody({ ...ZH_H,
+      summary: '把首頁 KPI 區塊拆成獨立元件，資料改用 SWR 快取 60 秒。',
+      changes: ['新增 <code>KpiCard</code> 與 <code>useKpi()</code>', '移除重複的 API 呼叫'],
+      tests: [[true, '首頁載入時間 1.8 s → 1.1 s']] })),
+    pr('boss-7', 'kevin-lin', 'feat(i18n): 新增日文介面（實驗性）', 75, 'closed', false, prBody({ ...ZH_H,
+      summary: '先關閉，等翻譯廠商交件後另開 PR。',
+      changes: ['新增 <code>ja.json</code> 語系檔'],
+      tests: [[false, '翻譯校稿']] }))
+  ];
+
+  const EN_PRS = [
+    pr('boss-1', 'kevin-lin', 'feat(checkout): support Apple Pay and Google Pay', 2, 'open', true, prBody({ ...EN_H,
+      summary: 'Adds wallet payments to the one-page checkout. The buttons hide on devices that do not support them.',
+      changes: ['New <code>PaymentRequestButton</code> component', 'Wallet type parameter on <code>/api/payments/intent</code>', 'Updated checkout E2E tests'],
+      tests: [[true, 'Unit tests pass'], [true, 'Test card payment on staging'], [false, 'Verify on an iOS Safari device']] })),
+    pr('boss-2', 'amy-chen', 'perf(reports): run nightly batch on the read replica (42% faster queries)', 5, 'open', true, prBody({ ...EN_H,
+      summary: 'Moves the daily reconciliation batch to the read replica and rebuilds the reporting indexes.',
+      changes: ['New <code>REPORTING_READ_REPLICA_URL</code> setting', 'Rebuilt <code>orders(created_at, status)</code> index', 'Batch moved from 02:00 to 03:30'],
+      tests: [[true, 'P95 latency 310 ms → 178 ms'], [true, 'Report totals match the old job row by row'], [true, 'Rollback script rehearsed']] })),
+    pr('boss-3', 'jason-wu', 'fix(auth): rotate refresh tokens after SSO sign-in', 9, 'open', false, prBody({ ...EN_H,
+      summary: 'The first token refresh after sign-in did not revoke the old refresh token. This adds rotation and replay detection.',
+      changes: ['<code>TokenService.rotate()</code> revokes the old token first', 'Replay detection signs the user out of every session', 'Audit log entries'],
+      tests: [[true, 'Integration test for token replay'], [false, 'Security team review']] })),
+    pr('boss-4', 'mei-huang', 'chore(deps): upgrade to React 19', 20, 'open', false, prBody({ ...EN_H,
+      summary: 'Routine dependency upgrade. Also removes the deprecated <code>defaultProps</code> pattern.',
+      changes: ['react / react-dom 18.3 → 19.1', 'Updated eslint rules', 'Removed 3 unused polyfills'],
+      tests: [[true, 'CI green'], [true, 'No visual regressions on key pages']] })),
+    pr('boss-5', 'tony-lee', 'docs(api): partner API v2.4 spec and staging deployment guide', 30, 'open', false, prBody({ ...EN_H,
+      summary: 'Syncs the field changes agreed with partners this week and documents the staging deployment.',
+      changes: ['<code>settlement_currency</code> field in the OpenAPI spec', 'Webhook retry policy', 'Staging deployment checklist'],
+      tests: [[true, 'Spec passes lint'], [false, 'Partner sign-off']] })),
+    pr('boss-6', 'amy-chen', 'refactor(dashboard): split KPI cards and cache their data', 50, 'merged', false, prBody({ ...EN_H,
+      summary: 'Splits the home page KPI block into components and caches the data with SWR for 60 seconds.',
+      changes: ['New <code>KpiCard</code> and <code>useKpi()</code>', 'Removed duplicate API calls'],
+      tests: [[true, 'Home page load 1.8 s → 1.1 s']] })),
+    pr('boss-7', 'kevin-lin', 'feat(i18n): Japanese UI (experimental)', 75, 'closed', false, prBody({ ...EN_H,
+      summary: 'Closing for now. A new PR will follow once the translations are delivered.',
+      changes: ['New <code>ja.json</code> locale file'],
+      tests: [[false, 'Translation review']] }))
+  ];
+
   const byLanguage = (zh, en) => () => (window.TO_I18N?.lang === 'en' ? en : zh);
   Object.defineProperty(window, 'TO_FAKE_EMAILS', { get: byLanguage(ZH_EMAILS, EN_EMAILS), configurable: true });
   Object.defineProperty(window, 'TO_FAKE_CALENDAR', { get: byLanguage(ZH_CALENDAR, EN_CALENDAR), configurable: true });
+  Object.defineProperty(window, 'TO_FAKE_PRS', { get: byLanguage(ZH_PRS, EN_PRS), configurable: true });
 })();

@@ -48,11 +48,11 @@
 
 | 欄位 | `id` / 設定鍵 | 預設 | 作用 |
 |---|---|---|---|
-| 介面主題 | `theme` | `outlook` | `outlook`＝新版 Outlook 深色；`gmail`＝Gmail 淺色。切換後立刻生效，不用重新整理 |
+| 介面主題 | `theme` | `outlook` | `outlook`＝新版 Outlook 深色；`gmail`＝Gmail 淺色；`github`＝GitHub 深色（貼文變成待 review 的 PR）。切換後立刻生效，不用重新整理 |
 | 介面語言 | `language` | `auto` | `auto`＝跟隨瀏覽器的介面語言（預設跟電腦語系相同）：中文系統顯示繁體中文，其他語言顯示英文。也可以固定選 `zh-TW` 或 `en`。切換後會重建整個介面，不用重新整理 |
-| 左側顯示信箱帳號 | `accountEmail` | `work@company.com.tw` | Outlook：顯示在左側資料夾窗格的帳號標題。Gmail：右上角頭像的字母，以及分頁標題 |
+| 左側顯示信箱帳號 | `accountEmail` | `work@company.com.tw` | Outlook：顯示在左側資料夾窗格的帳號標題。Gmail：右上角頭像的字母，以及分頁標題。GitHub：網域第一段當作組織名稱（例如 `company/web-platform`），以及頭像字母 |
 | 收件者名稱 | `recipientName` | `目前使用者` | 閱讀窗格裡「收件者：」後面顯示的名字 |
-| 瀏覽器分頁標題 | `tabTitle` | `郵件 - Outlook` | 自訂分頁標題。**特殊規則**：如果維持預設值又選了 Gmail 主題，實際會顯示 `Inbox - <信箱帳號> - Gmail` |
+| 瀏覽器分頁標題 | `tabTitle` | `郵件 - Outlook` | 自訂分頁標題。**特殊規則**：如果維持預設值又選了 Gmail 主題，實際會顯示 `Inbox - <信箱帳號> - Gmail`；選了 GitHub 主題則顯示 `Pull requests · <組織>/web-platform` |
 
 文字欄位輸入停止 250ms 後才儲存。清空欄位等於恢復預設值。這三個欄位的預設值會跟著介面語言改變（英文是 `work@company.com`、`Current user`、`Mail - Outlook`），自訂過的值則維持原樣。
 

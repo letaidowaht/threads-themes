@@ -65,6 +65,7 @@ test('the script respects disabled mode and saves settings through the manager',
   const { window, settings, styles } = await runScript({ stored: [['enabled', false], ['theme', 'gmail']] });
   assert.match(styles.join(''), /#to-outlook-root/);
   assert.match(styles.join(''), /html\.to-theme-gmail/);
+  assert.match(styles.join(''), /html\.to-theme-github/);
   assert.equal(window.TO_CONTENT.getUI(), null);
   assert.equal(window.TO_CONTENT.getSettings().enabled, false);
   assert.equal(window.TO_CONTENT.getSettings().theme, 'gmail');
@@ -76,14 +77,14 @@ test('the UI language follows the system unless the user picks one', async () =>
   const zh = await runScript({ stored: [['enabled', false]], language: 'zh-TW' });
   assert.equal(zh.window.TO_I18N.lang, 'zh-TW');
   assert.equal(zh.window.TO_I18N.t('收件匣'), '收件匣');
-  assert.ok(zh.menu.includes('切換 Outlook／Gmail'));
+  assert.ok(zh.menu.includes('切換主題（Outlook／Gmail／GitHub）'));
 
   const en = await runScript({ stored: [['enabled', false]], language: 'en-US' });
   assert.equal(en.window.TO_I18N.lang, 'en');
   assert.equal(en.window.TO_I18N.t('收件匣'), 'Inbox');
   assert.equal(en.window.TO_I18N.t('{n} 張圖片', { n: 1 }), '1 image');
   assert.equal(en.window.TO_I18N.t('{n} 張圖片', { n: 3 }), '3 images');
-  assert.ok(en.menu.includes('Toggle Outlook / Gmail'));
+  assert.ok(en.menu.includes('Switch theme (Outlook / Gmail / GitHub)'));
   assert.ok(en.classes.has('to-lang-en'));
 
   const picked = await runScript({ stored: [['enabled', false], ['language', 'zh-TW']], language: 'en-US' });

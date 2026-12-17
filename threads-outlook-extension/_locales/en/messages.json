@@ -3,7 +3,7 @@
     "message": "Threads Outlook Mode"
   },
   "extDescription": {
-    "message": "Makes Threads look like a new Outlook (dark) or Gmail (light) inbox, with blurred media, a boss key (Esc), reply threads and a quick on/off switch."
+    "message": "Makes Threads look like a new Outlook (dark) or Gmail (light) inbox, or a GitHub pull request list, with blurred media, a boss key (Esc), reply threads and a quick on/off switch."
   },
   "toggleCommand": {
     "message": "Turn Threads Outlook mode on or off"

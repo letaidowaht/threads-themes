@@ -40,7 +40,8 @@
       ],
       "css": [
         "src/outlook.css",
-        "src/theme-gmail.css"
+        "src/theme-gmail.css",
+        "src/theme-github.css"
       ],
       "js": [
         "src/i18n.js",

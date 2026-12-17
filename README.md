@@ -1,6 +1,6 @@
 # Threads Themes
 
-Threads Themes 可以把 Threads 換成郵件信箱的外觀。你可以選擇安裝 Chrome / Edge 擴充套件（Manifest V3）或使用者腳本（Tampermonkey / Greasemonkey）。提供兩種主題：**新版 Outlook（深色）** 和 **Gmail（淺色）**，另外還有圖片模糊、老闆鍵（`Esc`）、分頁偽裝等功能。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
+Threads Themes 可以把 Threads 換成郵件信箱的外觀。你可以選擇安裝 Chrome / Edge 擴充套件（Manifest V3）或使用者腳本（Tampermonkey / Greasemonkey）。提供三種主題：**新版 Outlook（深色）**、**Gmail（淺色）**，以及把貼文偽裝成待 review PR 列表的 **GitHub（深色）**，另外還有圖片模糊、老闆鍵（`Esc`）、分頁偽裝等功能。功能說明請看 [threads-outlook-extension/README.md](threads-outlook-extension/README.md)。
 
 - 下載：[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)
 - 安裝頁：GitHub Pages（由 `pages.yml` 部署）
@@ -11,7 +11,7 @@ Threads Themes 可以把 Threads 換成郵件信箱的外觀。你可以選擇�
 2. 在安裝頁點「安裝使用者腳本」並確認安裝，或從[最新版本](https://github.com/letaidowaht/threads-themes/releases/latest)下載 `threads-themes.user.js`，在腳本管理器中匯入。若該版本尚未提供腳本，可依下方開發步驟自行建置。
 3. 重新整理 [Threads](https://www.threads.com/)。請勿同時啟用本專案的擴充套件和腳本，以免載入兩次。
 
-從 Outlook 的「檢視」或 Gmail 的齒輪選單切換主題。按 `Esc` 切換工作郵件，按 `Alt+Shift+O` 在原版 Threads 與信箱之間切換。腳本管理器的選單也可以切換介面、設定分頁偽裝、顯示信箱、收件人名稱及分頁標題。其他已開啟的分頁重新整理後套用設定。
+從 Outlook 的「檢視」、Gmail 的齒輪選單或 GitHub 的 Settings 分頁切換主題。按 `Esc` 切換工作郵件，按 `Alt+Shift+O` 在原版 Threads 與信箱之間切換。腳本管理器的選單也可以切換介面、設定分頁偽裝、顯示信箱、收件人名稱及分頁標題。其他已開啟的分頁重新整理後套用設定。
 
 ## 文件
 
@@ -67,12 +67,12 @@ node --test scripts/userscript.test.mjs  # 建置後檢查腳本、安裝連結�
 | `src/content.js` | 設定、啟用與停用、分頁偽裝、MutationObserver、同步 boot 快取 |
 | `src/threads-parser.js` | 從 Threads 的 DOM 抓資料，只回傳純資料 |
 | `src/outlook-ui.js` | 渲染整個 UI（兩種主題共用同一份 DOM） |
-| `src/outlook.css` / `src/theme-gmail.css` | Outlook 樣式，以及 Gmail 的覆寫樣式 |
+| `src/outlook.css` / `src/theme-gmail.css` / `src/theme-github.css` | Outlook 樣式，以及 Gmail、GitHub 的覆寫樣式 |
 
 - **防止閃爍**：隱藏 Threads 的規則必須掛在 `html.to-outlook-boot` 或 `html.to-outlook-active` 上。不能有任何一個畫面露出原本的 Threads 頁面。
 - **渲染**：列表、資料夾這類會頻繁更新的區塊，用 `setHtml()`（內容沒變就跳過）或 `patchKeyedChildren()`（逐列更新），不要直接整塊重寫 `innerHTML`。每一列都要有穩定的 key（例如 `p:<postId>`）。
 - **安全**：從 Threads 抓到的文字，插入 HTML 之前一律先經過 `escapeHtml()`。
-- **主題**：Gmail 的樣式只寫在 `theme-gmail.css`，而且要用 `html.to-theme-gmail` 限定範圍。只屬於某個主題的元素，用 `.to-gm-only` 或 `.to-ol-only` 標記。
+- **主題**：Gmail 的樣式只寫在 `theme-gmail.css`，而且要用 `html.to-theme-gmail` 限定範圍；GitHub 同理，寫在 `theme-github.css` 並用 `html.to-theme-github` 限定。只屬於某個主題的元素，用 `.to-gm-only`、`.to-gh-only` 或 `.to-ol-only` 標記。GitHub 本身只有英文介面，所以 GitHub 主題的外框文字（分頁、按鈕、PR 狀態）刻意不經過 `t()`。
 - **Parser**：Threads 的 class 名稱常常變，請改用結構特徵判斷，例如 `[data-pressable-container]` 和 `/@user/post/ID` 連結。動態牆上的貼文一定有 `postHref`；右側欄（趨勢、追蹤建議）不能混進貼文列表。首頁開了多個欄位（例如「為你推薦」＋「已儲存」）時，每欄在自己的捲動容器裡捲動，視窗本身不會捲動：只能抓主欄位的貼文，載入更多也要捲主欄位（見 `getMainFeedColumn()`）。內文只取到動作列（讚 / 留言 / 轉發 / 分享）為止，動作列和之後的內容（數字、排序、回覆框）一律略過（見 `findActionBar()`）；新增雜訊過濾時優先用結構判斷，不要再加文字比對。
 - **新增設定**時，要同時更新三份 `DEFAULT_SETTINGS`（`background.js`、`content.js`、`popup/popup.js`）和 popup 的 UI。如果 `boot.js` 需要用到這個設定，也要寫進 `syncBootCache()`。
 - 新增檔案時，記得加進 `manifest.json`（`npm run check` 會檢查參照的檔案是否存在）。
@@ -84,7 +84,7 @@ node --test scripts/userscript.test.mjs  # 建置後檢查腳本、安裝連結�
 
 - [ ] 重新載入擴充套件，再重新整理 Threads，畫面不會閃出原本的頁面
 - [ ] 捲到列表底部載入更多，新郵件接在後面，列表不會跳動
-- [ ] 切換 Outlook 和 Gmail 主題，分頁標題與圖示會跟著改變
+- [ ] 切換 Outlook、Gmail 和 GitHub 主題，分頁標題與圖示會跟著改變
 - [ ] `Esc` 老闆鍵、開啟貼文、展開回覆串都正常
 - [ ] 關閉擴充套件之後，Threads 完全恢復原狀
 - [ ] 在 popup 切換「介面語言」為 English 和繁體中文，畫面與分頁標題都會跟著改變

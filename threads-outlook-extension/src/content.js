@@ -22,6 +22,11 @@
   const GMAIL_FAVICON_DATA_URI =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 9v15a2 2 0 0 0 2 2h4V14z' fill='%234285f4'/%3E%3Cpath d='M22 26h4a2 2 0 0 0 2-2V9l-6 5z' fill='%2334a853'/%3E%3Cpath d='M22 8v6l6-5V8a3 3 0 0 0-4.8-2.4z' fill='%23fbbc04'/%3E%3Cpath d='M10 14V8l6 4.5L22 8v6l-6 4.5z' fill='%23ea4335'/%3E%3Cpath d='M4 8v1l6 5V8L8.8 5.6A3 3 0 0 0 4 8z' fill='%23c5221f'/%3E%3C/svg%3E";
 
+  const GITHUB_FAVICON_DATA_URI =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23f0f6fc'/%3E%3Cpath fill='%23010409' d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/%3E%3C/svg%3E";
+
+  const THEMES = ['outlook', 'gmail', 'github'];
+
   let settings = { ...DEFAULT_SETTINGS };
   let ui = null;
   let observer = null;
@@ -60,29 +65,47 @@
         JSON.stringify({
           enabled: Boolean(settings.enabled),
           disguiseTab: Boolean(settings.disguiseTab),
-          theme: isGmail() ? 'gmail' : 'outlook',
+          theme: themeName(),
           language: settings.language || 'auto'
         })
       );
     } catch (_) {}
   }
 
+  function themeName() {
+    return THEMES.includes(settings.theme) ? settings.theme : 'outlook';
+  }
+
   function isGmail() {
-    return settings.theme === 'gmail';
+    return themeName() === 'gmail';
+  }
+
+  function isGitHub() {
+    return themeName() === 'github';
   }
 
   function applyThemeClass(active) {
     document.documentElement.classList.toggle('to-theme-gmail', Boolean(active) && isGmail());
+    document.documentElement.classList.toggle('to-theme-github', Boolean(active) && isGitHub());
+  }
+
+  // Same org as the breadcrumb in outlook-ui.js (ghRepo()).
+  function githubRepo() {
+    const acct = I18N.setting('accountEmail', settings.accountEmail);
+    const org = (acct.split('@')[1] || '').split('.')[0].replace(/[^\w.-]/g, '').toLowerCase() || 'acme';
+    return `${org}/web-platform`;
   }
 
   function currentTabTitle() {
     // Keep a user-customised title; the stock one follows the theme and language.
     if (!I18N.isDefaultText('tabTitle', settings.tabTitle)) return settings.tabTitle;
     if (isGmail()) return `Inbox - ${I18N.setting('accountEmail', settings.accountEmail)} - Gmail`;
+    if (isGitHub()) return `Pull requests · ${githubRepo()}`;
     return I18N.defaultText('tabTitle');
   }
 
   function currentFavicon() {
+    if (isGitHub()) return GITHUB_FAVICON_DATA_URI;
     return isGmail() ? GMAIL_FAVICON_DATA_URI : OUTLOOK_FAVICON_DATA_URI;
   }
 
@@ -95,7 +118,7 @@
     appliedTabTitle = targetTitle;
 
     const fav = currentFavicon();
-    const ourIcons = [OUTLOOK_FAVICON_DATA_URI, GMAIL_FAVICON_DATA_URI];
+    const ourIcons = [OUTLOOK_FAVICON_DATA_URI, GMAIL_FAVICON_DATA_URI, GITHUB_FAVICON_DATA_URI];
     const icons = Array.from(document.querySelectorAll('link[rel*="icon"]'));
     for (const el of icons) {
       const href = el.getAttribute('href');
@@ -233,7 +256,7 @@
 
   function deactivate() {
     finishBoot();
-    document.documentElement.classList.remove('to-outlook-active', 'to-theme-gmail', 'to-messages-view');
+    document.documentElement.classList.remove('to-outlook-active', 'to-theme-gmail', 'to-theme-github', 'to-messages-view');
     ui?.setMessagesView?.(false);
     stopObserver();
     if (ui) {

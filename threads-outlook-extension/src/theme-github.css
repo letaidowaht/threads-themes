@@ -1,0 +1,1321 @@
+/*
+ * GitHub (dark default) theme: posts become pull requests waiting for your review.
+ * Activated by html.to-theme-github (set by boot.js / content.js).
+ * Only overrides outlook.css; the DOM is shared, with a few .to-gh-only parts.
+ * GitHub's own interface is English only, so its chrome text is not translated.
+ */
+
+/* ---------- theme switches ---------- */
+.to-gh-only {
+  display: none !important;
+}
+
+html.to-theme-github .to-ol-only {
+  display: none !important;
+}
+
+/* ---------- boot cover / page backdrop ---------- */
+html.to-theme-github.to-outlook-boot,
+html.to-theme-github.to-outlook-active {
+  background-color: #0d1117 !important;
+  color-scheme: dark;
+}
+
+html.to-theme-github #to-outlook-root,
+html.to-theme-github.to-outlook-boot::before,
+html.to-theme-github.to-outlook-active::before {
+  background: #0d1117 !important;
+}
+
+html.to-theme-github.to-messages-view #to-outlook-root {
+  background: transparent !important;
+}
+
+html.to-theme-github.to-messages-view::before {
+  display: none !important;
+}
+
+/* ---------- palette ---------- */
+html.to-theme-github #to-outlook-root {
+  --to-bg-app: #0d1117;
+  --to-bg-pane: #0d1117;
+  --to-bg-pane-alt: transparent;
+  --to-bg-ribbon: #010409;
+  --to-bg-card: #0d1117;
+  --to-bg-hover: #161b22;
+  --to-bg-selected: rgba(56, 139, 253, 0.1);
+  --to-border: #30363d;
+  --to-border-light: #21262d;
+  --to-accent: #4493f8;
+  --to-accent-btn: #238636;
+  --to-accent-btn-hover: #2ea043;
+  --to-text-primary: #e6edf3;
+  --to-text-secondary: #e6edf3;
+  --to-text-muted: #9198a1;
+  --to-text-unread: #e6edf3;
+  --to-green: #3fb950;
+  --to-red: #f85149;
+  --to-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Microsoft JhengHei UI', 'Microsoft JhengHei', sans-serif;
+  --to-gh-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e6edf3;
+}
+
+html.to-theme-github #to-outlook-root ::-webkit-scrollbar-thumb {
+  background: rgba(110, 118, 129, 0.4);
+}
+
+html.to-theme-github #to-outlook-root ::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 118, 129, 0.6);
+}
+
+/* ---------- shared controls ---------- */
+html.to-theme-github .to-gh-counter {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 2em;
+  background: rgba(101, 108, 118, 0.2);
+  color: #e6edf3;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+
+html.to-theme-github .to-gh-btn,
+html.to-theme-github .to-outline-btn,
+html.to-theme-github .to-thread-btn,
+html.to-theme-github .to-load-more-btn,
+html.to-theme-github .to-subpage-btn {
+  height: 32px;
+  padding: 0 12px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 6px;
+  background: #212830 !important;
+  border: 1px solid #3d444d !important;
+  color: #e6edf3 !important;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+html.to-theme-github .to-gh-btn:hover:not(:disabled),
+html.to-theme-github .to-outline-btn:hover,
+html.to-theme-github .to-thread-btn:hover,
+html.to-theme-github .to-load-more-btn:hover,
+html.to-theme-github .to-subpage-btn:hover {
+  background: #262c36 !important;
+  border-color: #3d444d !important;
+}
+
+html.to-theme-github .to-gh-btn.primary {
+  background: #238636 !important;
+  border-color: rgba(240, 246, 252, 0.1) !important;
+  color: #ffffff !important;
+}
+
+html.to-theme-github .to-gh-btn.primary:hover {
+  background: #2ea043 !important;
+}
+
+html.to-theme-github .to-gh-btn:disabled {
+  color: #656c76 !important;
+  cursor: not-allowed;
+}
+
+html.to-theme-github .to-gh-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 2em;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+html.to-theme-github .to-gh-ci {
+  display: inline-flex;
+  align-items: center;
+}
+
+html.to-theme-github .to-gh-ci.success {
+  color: #3fb950;
+}
+
+html.to-theme-github .to-gh-ci.failure {
+  color: #f85149;
+}
+
+html.to-theme-github .to-gh-ci.pending {
+  color: #d29922;
+}
+
+html.to-theme-github .to-gh-ci.pending svg {
+  width: 12px;
+  height: 12px;
+}
+
+html.to-theme-github .to-gh-muted {
+  color: #9198a1;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ---------- global header ---------- */
+html.to-theme-github .to-menubar {
+  height: 64px;
+  padding: 0 16px;
+  gap: 12px;
+  background: #010409;
+  backdrop-filter: none;
+  border-bottom: none;
+}
+
+html.to-theme-github .to-menubar-left {
+  gap: 12px;
+  min-width: 0;
+}
+
+html.to-theme-github .to-hamburger-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #3d444d;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-hamburger-btn:hover {
+  background: #151b23;
+}
+
+html.to-theme-github .to-gh-brand {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+html.to-theme-github .to-gh-logo {
+  color: #f0f6fc;
+  display: inline-flex;
+}
+
+html.to-theme-github .to-gh-crumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+html.to-theme-github .to-gh-crumb button {
+  padding: 2px 6px !important;
+  border-radius: 6px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-crumb button.repo {
+  font-weight: 600;
+}
+
+html.to-theme-github .to-gh-crumb button:hover {
+  background: #151b23;
+}
+
+html.to-theme-github .to-gh-crumb span {
+  color: #9198a1;
+}
+
+html.to-theme-github .to-menubar-center {
+  flex: 0 1 320px;
+  margin: 0 0 0 auto;
+}
+
+html.to-theme-github .to-search-wrap {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #0d1117;
+  border: 1px solid #3d444d;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-search-wrap:focus-within {
+  border-color: #4493f8;
+  box-shadow: inset 0 0 0 1px #4493f8;
+}
+
+html.to-theme-github .to-search-input {
+  font-size: 14px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-search-input::placeholder {
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-topicons {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+html.to-theme-github .to-gh-topbtn {
+  height: 32px;
+  padding: 0 8px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid #3d444d !important;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-topbtn.square {
+  width: 32px;
+  padding: 0 !important;
+  justify-content: center;
+}
+
+html.to-theme-github .to-gh-topbtn:hover {
+  background: #151b23;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-notify {
+  position: relative;
+}
+
+html.to-theme-github .to-gh-notify::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4493f8;
+  border: 2px solid #010409;
+}
+
+html.to-theme-github .to-gh-divider {
+  width: 1px;
+  height: 20px;
+  background: #3d444d;
+}
+
+html.to-theme-github .to-gh-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(240, 246, 252, 0.15);
+}
+
+/* ---------- shell: tabs on top, then sidebar | list | pull request ---------- */
+html.to-theme-github .to-app-rail {
+  display: none;
+}
+
+html.to-theme-github .to-main-area {
+  padding: 0;
+  gap: 0;
+}
+
+html.to-theme-github .to-ribbon-row {
+  height: 48px;
+  padding: 0 16px;
+  background: #010409;
+  border-bottom: 1px solid #3d444d;
+  overflow: hidden;
+}
+
+html.to-theme-github .to-gh-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 100%;
+}
+
+html.to-theme-github .to-gh-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px !important;
+  margin: 8px 0;
+  border-radius: 6px;
+  color: #e6edf3;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+html.to-theme-github .to-gh-tab svg {
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-tab:hover {
+  background: #151b23;
+}
+
+html.to-theme-github .to-gh-tab.active {
+  font-weight: 600;
+}
+
+html.to-theme-github .to-gh-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 2px;
+  border-radius: 6px;
+  background: #f78166;
+}
+
+html.to-theme-github .to-panes {
+  padding: 24px 24px 0;
+}
+
+html.to-theme-github .to-left-dock {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  gap: 16px;
+  min-height: 0;
+}
+
+/* ---------- sidebar ---------- */
+html.to-theme-github .to-folder-pane {
+  width: 232px;
+  padding: 0 8px 24px 0;
+  background: transparent;
+  border-right: none;
+}
+
+html.to-theme-github .to-gh-side-title {
+  padding: 16px 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-side-title:first-child {
+  padding-top: 0;
+}
+
+html.to-theme-github .to-folder-item {
+  position: relative;
+  height: 32px;
+  padding: 0 8px !important;
+  margin: 1px 0;
+  gap: 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #e6edf3;
+  background: transparent;
+}
+
+html.to-theme-github .to-folder-item svg {
+  color: #9198a1;
+}
+
+html.to-theme-github .to-folder-item:hover {
+  background: rgba(101, 108, 118, 0.2);
+}
+
+html.to-theme-github .to-folder-item.active {
+  background: rgba(101, 108, 118, 0.2);
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-folder-item.active::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 6px;
+  background: #4493f8;
+}
+
+html.to-theme-github .to-folder-count {
+  font-size: 12px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-folder-count:not(:empty) {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 2em;
+  background: rgba(101, 108, 118, 0.2);
+  line-height: 18px;
+  text-align: center;
+}
+
+html.to-theme-github .to-gh-repo-avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #8957e5;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+html.to-theme-github .to-gh-repo .to-folder-name {
+  font-weight: 400;
+}
+
+/* ---------- pull request list ---------- */
+html.to-theme-github .to-list-pane {
+  width: 440px;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d1117;
+  margin-bottom: 24px;
+}
+
+html.to-theme-github .to-list-header {
+  height: auto;
+  padding: 0;
+  background: #151b23;
+  border-bottom: 1px solid #3d444d;
+}
+
+html.to-theme-github .to-gh-listhead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
+}
+
+html.to-theme-github .to-gh-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px !important;
+  border-radius: 6px;
+  color: #9198a1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+html.to-theme-github .to-gh-state.active {
+  color: #e6edf3;
+  font-weight: 600;
+}
+
+html.to-theme-github .to-gh-state:hover {
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 140px;
+  padding: 2px 8px !important;
+  border-radius: 2em;
+  background: rgba(56, 139, 253, 0.15) !important;
+  color: #4493f8;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+html.to-theme-github .to-gh-clear span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.to-theme-github .to-gh-spacer {
+  flex: 1;
+}
+
+html.to-theme-github .to-gh-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px !important;
+  border-radius: 6px;
+  color: #9198a1;
+  font-size: 14px;
+}
+
+html.to-theme-github .to-gh-menu:hover,
+html.to-theme-github .to-gh-menu.active {
+  color: #e6edf3;
+  background: rgba(101, 108, 118, 0.2);
+}
+
+html.to-theme-github .to-list-scroll {
+  background: #0d1117;
+}
+
+html.to-theme-github .to-mail-row {
+  gap: 8px;
+  padding: 8px 12px 8px 16px;
+  border-left: none;
+  border-bottom: 1px solid #3d444d;
+  background: transparent;
+}
+
+html.to-theme-github .to-mail-row:hover {
+  background: #151b23;
+}
+
+html.to-theme-github .to-mail-row.selected {
+  background: rgba(56, 139, 253, 0.1) !important;
+  box-shadow: inset 2px 0 0 #4493f8;
+}
+
+html.to-theme-github .to-gh-row-icon {
+  margin-top: 3px;
+  flex-shrink: 0;
+  color: #3fb950;
+}
+
+html.to-theme-github .to-gh-row-icon.draft {
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-row-icon.closed {
+  color: #f85149;
+}
+
+html.to-theme-github .to-gh-row-icon.merged {
+  color: #ab7df8;
+}
+
+/* Unread: GitHub's blue notification dot. */
+html.to-theme-github .to-gh-row.unread::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4493f8;
+}
+
+html.to-theme-github .to-gh-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.to-theme-github .to-gh-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+html.to-theme-github .to-gh-row .to-mail-subject {
+  flex: 0 1 auto;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #e6edf3;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+html.to-theme-github .to-gh-row.unread .to-mail-subject {
+  color: #e6edf3;
+  font-weight: 600;
+}
+
+html.to-theme-github .to-gh-row:hover .to-mail-subject {
+  color: #4493f8;
+}
+
+html.to-theme-github .to-gh-row-meta {
+  font-size: 12px;
+  color: #9198a1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.to-theme-github .to-gh-row-meta .to-mail-sender,
+html.to-theme-github .to-gh-row.unread .to-gh-row-meta .to-mail-sender {
+  font-size: 12px;
+  font-weight: 400;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-row-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  color: #9198a1;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+html.to-theme-github .to-gh-row-comments,
+html.to-theme-github .to-gh-row-files {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Rows that are not pull requests (discussions, mentions, people). */
+html.to-theme-github .to-mail-row:not(.to-gh-row) .to-mail-chevron {
+  display: none;
+}
+
+html.to-theme-github .to-mail-row:not(.to-gh-row) .to-mail-sender {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-mail-row:not(.to-gh-row) .to-mail-subject {
+  font-size: 13px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-mail-row:not(.to-gh-row) .to-mail-preview,
+html.to-theme-github .to-mail-row:not(.to-gh-row) .to-mail-time {
+  color: #9198a1;
+}
+
+html.to-theme-github .to-mail-row.unread:not(.to-gh-row) .to-mail-subject,
+html.to-theme-github .to-mail-row.unread:not(.to-gh-row) .to-mail-time {
+  color: #4493f8;
+}
+
+html.to-theme-github .to-list-footer {
+  padding: 16px;
+  border-top: none;
+}
+
+html.to-theme-github .to-load-more-btn {
+  width: 100%;
+}
+
+html.to-theme-github .to-subpage-banner {
+  background: rgba(187, 128, 9, 0.15);
+  border-bottom: 1px solid rgba(187, 128, 9, 0.4);
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-empty-list {
+  color: #9198a1;
+}
+
+/* ---------- pull request view ---------- */
+html.to-theme-github .to-reading-pane {
+  margin-left: 24px;
+}
+
+html.to-theme-github .to-reading-pane.empty-wallpaper {
+  align-items: center;
+  justify-content: center;
+}
+
+html.to-theme-github .to-reading-pane.empty-wallpaper::before {
+  content: 'Select a pull request to start reviewing';
+  color: #9198a1;
+  font-size: 14px;
+}
+
+html.to-theme-github .to-reading-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.to-theme-github .to-reading-subject-bar {
+  padding: 0 0 0;
+  background: transparent;
+  border-bottom: none;
+}
+
+html.to-theme-github .to-reading-subject-line {
+  gap: 8px;
+}
+
+html.to-theme-github .to-reading-subject {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-num {
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.25;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-summary-pill,
+html.to-theme-github .to-summary-box {
+  display: none !important;
+}
+
+html.to-theme-github .to-gh-prhead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-bottom: 16px;
+  font-size: 14px;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-gh-prhead b {
+  color: #9198a1;
+  font-weight: 600;
+}
+
+html.to-theme-github .to-gh-prhead code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(56, 139, 253, 0.15);
+  color: #4493f8;
+  font-family: var(--to-gh-mono);
+  font-size: 12px;
+}
+
+html.to-theme-github .to-gh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 2em;
+  background: #238636;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html.to-theme-github .to-gh-badge.draft {
+  background: #656c76;
+}
+
+html.to-theme-github .to-gh-badge.closed {
+  background: #da3633;
+}
+
+html.to-theme-github .to-gh-badge.merged {
+  background: #8250df;
+}
+
+html.to-theme-github .to-gh-prtabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  overflow: hidden;
+  border-bottom: 1px solid #3d444d;
+}
+
+html.to-theme-github .to-gh-prtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px !important;
+  margin-bottom: -1px;
+  border: 1px solid transparent !important;
+  border-radius: 6px 6px 0 0;
+  color: #9198a1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+html.to-theme-github .to-gh-prtab:hover {
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-prtab.active {
+  border-color: #3d444d !important;
+  border-bottom-color: #0d1117 !important;
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-diffstat {
+  flex-shrink: 0;
+  margin: 0 0 8px auto;
+  padding-left: 8px;
+  font-family: var(--to-gh-mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.to-theme-github .to-gh-diffstat .add {
+  color: #3fb950;
+}
+
+html.to-theme-github .to-gh-diffstat .del {
+  color: #f85149;
+}
+
+/* Timeline: comments sit to the right of their avatars, joined by a line. */
+html.to-theme-github .to-reading-scroll {
+  position: relative;
+  padding: 24px 4px 32px 56px;
+}
+
+html.to-theme-github .to-reading-scroll::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 72px;
+  width: 2px;
+  background: #3d444d;
+}
+
+html.to-theme-github .to-sender-card,
+html.to-theme-github .to-reply-card {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  padding: 0;
+  background: #0d1117;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+}
+
+html.to-theme-github .to-sender-header,
+html.to-theme-github .to-reply-header {
+  margin: 0;
+  padding: 4px 8px 4px 16px;
+  min-height: 40px;
+  align-items: center;
+  background: #151b23;
+  border-bottom: 1px solid #3d444d;
+  border-radius: 6px 6px 0 0;
+}
+
+html.to-theme-github .to-sender-card .to-avatar-circle,
+html.to-theme-github .to-reply-card .to-reply-avatar {
+  position: absolute;
+  left: -56px;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+  box-shadow: 0 0 0 1px rgba(240, 246, 252, 0.15);
+}
+
+/* Speech-bubble caret pointing at the avatar. */
+html.to-theme-github .to-sender-header::before,
+html.to-theme-github .to-reply-header::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  width: 14px;
+  height: 14px;
+  background: #151b23;
+  border-left: 1px solid #3d444d;
+  border-bottom: 1px solid #3d444d;
+  transform: rotate(45deg);
+}
+
+html.to-theme-github .to-sender-left,
+html.to-theme-github .to-reply-author {
+  gap: 0;
+}
+
+html.to-theme-github .to-sender-name-row,
+html.to-theme-github .to-reply-author-meta {
+  align-items: center;
+  gap: 4px;
+}
+
+html.to-theme-github .to-sender-name,
+html.to-theme-github .to-reply-card .to-sender-name {
+  font-size: 14px !important;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github button.to-sender-name:hover {
+  color: #4493f8;
+  text-decoration: underline;
+}
+
+html.to-theme-github .to-sender-email,
+html.to-theme-github .to-recipient-row,
+html.to-theme-github .to-sender-date {
+  display: none;
+}
+
+html.to-theme-github .to-gh-commented {
+  font-size: 14px;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-author-badge {
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 2em;
+  background: transparent;
+  border: 1px solid #3d444d;
+  color: #9198a1;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html.to-theme-github .to-sender-right {
+  flex-direction: row;
+  align-items: center;
+}
+
+html.to-theme-github .to-action-pill {
+  height: 28px;
+  padding: 0 6px !important;
+  border-radius: 6px;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-action-pill:hover {
+  background: rgba(101, 108, 118, 0.2);
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-action-pill svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+
+html.to-theme-github .to-action-pill.liked {
+  color: #4493f8;
+}
+
+html.to-theme-github .to-action-pill.flagged {
+  color: #d29922;
+}
+
+html.to-theme-github .to-blocked-banner {
+  margin: 16px 16px 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(56, 139, 253, 0.4);
+  border-radius: 6px;
+  background: rgba(56, 139, 253, 0.1);
+  color: #e6edf3;
+  font-size: 13px;
+}
+
+html.to-theme-github .to-email-body,
+html.to-theme-github .to-reply-body {
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-email-body a,
+html.to-theme-github .to-reply-body a {
+  color: #4493f8;
+}
+
+html.to-theme-github .to-tag-pill {
+  padding: 0 7px;
+  border-radius: 2em;
+  background: rgba(56, 139, 253, 0.15);
+  border: 1px solid rgba(56, 139, 253, 0.4);
+  color: #4493f8;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html.to-theme-github .to-quoted-card,
+html.to-theme-github .to-link-card,
+html.to-theme-github .to-mock-card {
+  background: #151b23;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+}
+
+html.to-theme-github .to-thread-controls {
+  border-top: none;
+  padding-top: 8px;
+}
+
+html.to-theme-github .to-thread-controls a {
+  color: #9198a1 !important;
+}
+
+html.to-theme-github .to-replies-section {
+  margin-top: 16px;
+  gap: 16px;
+}
+
+html.to-theme-github .to-reply-card.nested {
+  margin-left: 32px;
+  background: #0d1117;
+  border-left: 1px solid #3d444d;
+}
+
+html.to-theme-github .to-reply-parent-hint {
+  padding: 8px 16px 0;
+  margin: 0;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-reply-card > .to-reply-parent-hint + .to-reply-header {
+  border-radius: 0;
+}
+
+html.to-theme-github .to-replies-section > .to-reply-card:only-child {
+  padding: 16px;
+  color: #9198a1;
+}
+
+html.to-theme-github .to-expand-sub-btn {
+  color: #4493f8;
+  background: transparent;
+}
+
+html.to-theme-github .to-replies-footer {
+  position: relative;
+  z-index: 1;
+  background: #0d1117;
+}
+
+/* Merge box at the end of the timeline. */
+html.to-theme-github .to-gh-mergebox {
+  position: relative;
+  z-index: 1;
+  margin-top: 24px;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+  background: #0d1117;
+}
+
+html.to-theme-github .to-gh-merge-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #3d444d;
+  font-size: 14px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-merge-row > :first-child {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html.to-theme-github .to-gh-merge-icon {
+  border-radius: 50%;
+  background: #238636;
+  color: #ffffff;
+}
+
+html.to-theme-github .to-gh-merge-icon.warn {
+  background: #9e6a03;
+}
+
+html.to-theme-github .to-gh-merge-icon.merged {
+  background: #8250df;
+}
+
+html.to-theme-github .to-gh-merge-icon.closed {
+  background: #da3633;
+}
+
+/* Boss-key pull request description. */
+html.to-theme-github .to-gh-prbody {
+  padding: 16px;
+  background: transparent;
+  border: none;
+}
+
+html.to-theme-github .to-gh-prbody .to-mock-heading {
+  margin: 16px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #3d444d;
+  font-size: 20px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-prbody .to-mock-heading:first-child {
+  margin-top: 0;
+}
+
+html.to-theme-github .to-gh-prbody ul {
+  margin: 0 0 8px;
+  padding-left: 2em;
+}
+
+html.to-theme-github .to-gh-prbody code {
+  padding: 0.2em 0.4em;
+  border-radius: 6px;
+  background: rgba(101, 108, 118, 0.2);
+  font-family: var(--to-gh-mono);
+  font-size: 85%;
+}
+
+html.to-theme-github .to-gh-tasklist {
+  list-style: none;
+  padding-left: 0.5em !important;
+}
+
+html.to-theme-github .to-gh-tasklist input {
+  margin: 0 6px 0 0;
+  vertical-align: middle;
+}
+
+/* "Create new issue" form. */
+html.to-theme-github .to-gh-issue-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px;
+}
+
+html.to-theme-github .to-gh-field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-field-label span {
+  color: #f85149;
+}
+
+html.to-theme-github .to-gh-input {
+  width: 100%;
+  padding: 5px 12px;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+  background: #0d1117;
+  color: #e6edf3;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+html.to-theme-github .to-gh-input:focus {
+  border-color: #4493f8;
+  box-shadow: inset 0 0 0 1px #4493f8;
+}
+
+html.to-theme-github textarea.to-gh-input {
+  min-height: 220px;
+  resize: vertical;
+}
+
+html.to-theme-github .to-gh-issue-form .to-gh-merge-actions {
+  justify-content: flex-end;
+  padding: 8px 0 0;
+}
+
+html.to-theme-github .to-gh-merge-actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  padding-left: 52px;
+}
+
+/* ---------- calendar, compose, direct messages ---------- */
+html.to-theme-github .to-reading-card .to-calendar-view,
+html.to-theme-github .to-compose-view,
+html.to-theme-github .to-dm-reading-card .to-reading-scroll {
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+}
+
+html.to-theme-github .to-dm-reading-card .to-reading-scroll {
+  padding: 16px;
+}
+
+html.to-theme-github .to-dm-reading-card .to-reading-scroll::before,
+html.to-theme-github .to-reading-card:not(:has(.to-sender-card)) .to-reading-scroll::before {
+  display: none;
+}
+
+html.to-theme-github .to-reading-card:not(:has(.to-sender-card)) .to-reading-subject-bar {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #3d444d;
+}
+
+/* ---------- menus, toast, dialogs ---------- */
+html.to-theme-github .to-dropdown-menu {
+  background: #151b23;
+  border: 1px solid #3d444d;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(1, 4, 9, 0.75);
+}
+
+html.to-theme-github .to-dropdown-item {
+  padding: 6px 8px !important;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-dropdown-item:hover {
+  background: rgba(101, 108, 118, 0.2);
+}
+
+html.to-theme-github .to-toast {
+  background: #151b23;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-help-dialog {
+  background: #151b23;
+  border: 1px solid #3d444d;
+  border-radius: 12px;
+  color: #e6edf3;
+}

@@ -60,8 +60,10 @@ function runUserscript(css, boot, runContent) {
 
     const t = (key, vars) => window.TO_I18N.t(key, vars);
     GM.registerMenuCommand(t('切換信箱／原版 Threads'), toggle);
-    GM.registerMenuCommand(t('切換 Outlook／Gmail'), () => {
-      content.updateOption('theme', content.getSettings().theme === 'gmail' ? 'outlook' : 'gmail');
+    GM.registerMenuCommand(t('切換主題（Outlook／Gmail／GitHub）'), () => {
+      const themes = ['outlook', 'gmail', 'github'];
+      const next = themes[(themes.indexOf(content.getSettings().theme) + 1) % themes.length];
+      content.updateOption('theme', next);
       if (!content.getSettings().enabled) content.setEnabled(true);
     });
     GM.registerMenuCommand(t('切換分頁偽裝'), () => {
@@ -99,7 +101,7 @@ export function buildUserscript(manifest, slug) {
 // @name         Threads Themes
 // @namespace    https://github.com/${slug}
 // @version      ${manifest.version}
-// @description  將 Threads 變成 Outlook 或 Gmail 信箱，支援圖片模糊與 Esc 老闆鍵。
+// @description  將 Threads 變成 Outlook、Gmail 信箱或 GitHub 的 PR 列表，支援圖片模糊與 Esc 老闆鍵。
 // @homepageURL  https://github.com/${slug}
 // @license      MIT
 ${early.matches.map((pattern) => '// @match        ' + pattern).join('\n')}
