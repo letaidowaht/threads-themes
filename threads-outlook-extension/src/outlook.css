@@ -1824,19 +1824,22 @@ html.to-outlook-active::before {
 
 .to-lightbox-wrap {
   position: relative;
-  max-width: 90vw;
-  max-height: 88vh;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12px;
 }
 
 .to-lightbox-img {
-  max-width: 86vw;
-  max-height: 78vh;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  object-fit: contain;
   border-radius: 6px;
-  box-shadow: 0 12px 42px rgba(0, 0, 0, 0.65);
+  filter: drop-shadow(0 12px 21px rgba(0, 0, 0, 0.65));
 }
 
 .to-media-image[hidden],
@@ -1856,6 +1859,8 @@ html.to-outlook-active::before {
 
 .to-lightbox-bar {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 12px;
   color: #dce4ee;
